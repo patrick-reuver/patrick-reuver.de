@@ -1,0 +1,37 @@
+---
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => {
+    return data.visibility === 'public' && data.status === 'active';
+  });
+
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+
+<article>
+  <h1>{project.data.title}</h1>
+  <p>{project.data.description}</p>
+
+  <p>
+    <strong>Year:</strong> {project.data.year}
+  </p>
+
+  {project.data.tags && (
+    <ul>
+      {project.data.tags.map((tag) => (
+        <li>{tag}</li>
+      ))}
+    </ul>
+  )}
+
+  <div>
+    <slot />
+  </div>
+</article>

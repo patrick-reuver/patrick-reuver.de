@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+
+const projects = await getCollection('projects', ({ data }) => {
+  return data.visibility === 'public' && data.status === 'active';
+});
+---
+
+<h1>Portfolio</h1>
+
+<ul>
+  {projects.map((project) => (
+    <li>
+      <a href={`/portfolio/${project.slug}`}>
+        <strong>{project.data.title}</strong>
+      </a>
+      <p>{project.data.description}</p>
+      <small>{project.data.year}</small>
+    </li>
+  ))}
+</ul>
