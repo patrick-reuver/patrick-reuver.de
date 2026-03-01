@@ -4,6 +4,8 @@ import NavHeader from '../../../components/navigation/nav-header.astro';
 import NavFooter from '../../../components/navigation/nav-footer.astro';
 import Footer from '../../../components/Footer.astro';
 import Section from '../../../components/Section.astro';
+import Card from '../../../components/Card.astro';
+import Grid from '../../../components/Grid.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -29,53 +31,21 @@ const { posts, lang } = Astro.props;
   <NavHeader slot="header" />
 
   <Section>
-    <h1>{lang === 'de' ? 'Blog' : 'Blog'}</h1>
-    <ul class="post-list">
+    <Grid gap="md">
       {posts.map(post => (
-        <li>
-          <a href={`/${lang}/blog/${post.id.split('/')[1].replace('.md', '')}`}>
-            <h2>{post.data.title}</h2>
-            <p>{post.data.description}</p>
-            <time datetime={post.data.date.toISOString()}>
-              {post.data.date.toLocaleDateString(lang === 'de' ? 'de-DE' : 'en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-            </time>
-          </a>
-        </li>
+        <Card 
+          href={`/${lang}/blog/${post.id.split('/')[1].replace('.md', '')}`}
+          title={post.data.title}
+          description={post.data.description}
+          date={post.data.date}
+          tags={post.data.tags}
+          lang={lang}
+        />
       ))}
-    </ul>
+    </Grid>
   </Section>
 
   <Footer slot="footer">
     <NavFooter />
   </Footer>
 </PageLayout>
-
-<style>
-  .post-list {
-    list-style: none;
-    padding: 0;
-  }
-  
-  .post-list li {
-    margin-bottom: 2rem;
-  }
-  
-  .post-list a {
-    text-decoration: none;
-    color: inherit;
-  }
-  
-  .post-list h2 {
-    margin-bottom: 0.5rem;
-  }
-  
-  .post-list p {
-    color: var(--color-text-secondary);
-    margin-bottom: 0.5rem;
-  }
-  
-  .post-list time {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-  }
-</style>

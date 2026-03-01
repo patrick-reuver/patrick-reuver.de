@@ -34,18 +34,17 @@ const gapMap = {
 <style>
   .grid {
     display: grid;
-    grid-template-columns: repeat(
-      auto-fill,
-      minmax(max(var(--grid-min-width, 280px), 100%), 1fr)
-    );
+    grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
     gap: var(--grid-gap);
   }
 
-  .grid:has(> :nth-child(1)) {
-    grid-template-columns: repeat(
-      minmax(var(--grid-min-width, 280px), 1fr),
-      var(--grid-columns)
-    );
+  @media (max-width: 1024px) {
+    .grid {
+      grid-template-columns: repeat(
+        auto-fit,
+        minmax(min(var(--grid-min-width, 280px), 100%), 1fr)
+      );
+    }
   }
 
   @media (max-width: 768px) {

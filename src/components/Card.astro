@@ -1,5 +1,5 @@
 ---
-import Tag from './Tag.astro';
+import Badge from './Badge.astro';
 
 interface Props {
   href: string;
@@ -60,10 +60,10 @@ const formattedDate = date
         {tags.length > 0 && (
           <div class="card-tags">
             {tags.slice(0, 3).map((tag) => (
-              <span class="card-tag">{tag}</span>
+              <Badge size="sm">{tag}</Badge>
             ))}
             {tags.length > 3 && (
-              <span class="card-tag card-tag-more">+{tags.length - 3}</span>
+              <Badge size="sm" variant="outline">+{tags.length - 3}</Badge>
             )}
           </div>
         )}
@@ -169,20 +169,6 @@ const formattedDate = date
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-xs);
-  }
-
-  .card-tag {
-    font-size: 0.75rem;
-    font-weight: 500;
-    padding: 0.125rem 0.5rem;
-    border-radius: 9999px;
-    background: var(--color-bg);
-    color: var(--color-text-muted);
-    border: 1px solid var(--color-border);
-  }
-
-  .card-tag-more {
-    background: var(--color-surface);
   }
 
   @media (prefers-reduced-motion: reduce) {

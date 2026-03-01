@@ -1,0 +1,66 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import NavHeader from '../../components/navigation/nav-header.astro';
+import NavFooter from '../../components/navigation/nav-footer.astro';
+import Footer from '../../components/Footer.astro';
+import Section from '../../components/Section.astro';
+import Container from '../../components/Container.astro';
+import ContactForm from '../../components/ContactForm.astro';
+import CalBooking from '../../components/CalBooking.astro';
+import { languages } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  return Object.keys(languages).map((lang) => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params;
+const isGerman = lang === 'de';
+---
+
+<PageLayout title={isGerman ? 'Kontakt' : 'Contact'} lang={lang}>
+  <NavHeader slot="header" />
+
+  <Container size="lg" padding>
+    <Section>
+      <p class="intro">
+        {isGerman
+          ? 'Schreibe mir eine Nachricht oder buche direkt ein Gespraech.'
+          : 'Send me a message or book a meeting directly.'}
+      </p>
+
+      <div class="contact-grid">
+        <ContactForm
+          subjects={
+            isGerman
+              ? ['Allgemeine Anfrage', 'Projektanfrage', 'Zusammenarbeit', 'Sonstiges']
+              : ['General inquiry', 'Project request', 'Collaboration', 'Other']
+          }
+        />
+
+        <CalBooking username="patrick-reuver" eventSlug="30min" mode="inline" />
+      </div>
+    </Section>
+  </Container>
+
+  <Footer slot="footer">
+    <NavFooter />
+  </Footer>
+</PageLayout>
+
+<style>
+  .intro {
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-xl);
+  }
+
+  .contact-grid {
+    display: grid;
+    gap: var(--space-2xl);
+  }
+
+  @media (max-width: 768px) {
+    .contact-grid {
+      gap: var(--space-xl);
+    }
+  }
+</style>

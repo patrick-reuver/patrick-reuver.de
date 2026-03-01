@@ -4,6 +4,7 @@ import NavHeader from '../../components/navigation/nav-header.astro';
 import NavFooter from '../../components/navigation/nav-footer.astro';
 import Footer from '../../components/Footer.astro';
 import Section from '../../components/Section.astro';
+import Container from '../../components/Container.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -27,9 +28,11 @@ const { Content } = await page.render();
 <PageLayout title={page.data.title} lang={lang}>
   <NavHeader slot="header" />
 
-  <Section>
-    <Content />
-  </Section>
+  <Container size="lg" padding>
+    <Section>
+      <Content />
+    </Section>
+  </Container>
 
   <Footer slot="footer">
     <NavFooter />

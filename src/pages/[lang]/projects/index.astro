@@ -4,6 +4,8 @@ import NavHeader from '../../../components/navigation/nav-header.astro';
 import NavFooter from '../../../components/navigation/nav-footer.astro';
 import Footer from '../../../components/Footer.astro';
 import Section from '../../../components/Section.astro';
+import Card from '../../../components/Card.astro';
+import Grid from '../../../components/Grid.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
@@ -13,7 +15,7 @@ export async function getStaticPaths() {
   return langs.map(lang => {
     const langProjects = projects
       .filter(project => project.id.startsWith(lang + '/'))
-      .sort((a, b) => b.data.year - a.data.year);
+      .sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0));
     
     return {
       params: { lang },
@@ -29,51 +31,21 @@ const { projects, lang } = Astro.props;
   <NavHeader slot="header" />
 
   <Section>
-    <h1>{lang === 'de' ? 'Projekte' : 'Projects'}</h1>
-    <ul class="project-list">
+    <Grid gap="md">
       {projects.map(project => (
-        <li>
-          <a href={`/${lang}/projects/${project.id.split('/')[1].replace('.md', '')}`}>
-            <h2>{project.data.title}</h2>
-            <p>{project.data.description}</p>
-            <span class="project-year">{project.data.year}</span>
-          </a>
-        </li>
+        <Card 
+          href={`/${lang}/projects/${project.id.split('/')[1].replace('.md', '')}`}
+          title={project.data.title}
+          description={project.data.description}
+          date={typeof project.data.year === 'number' ? new Date(project.data.year, 0, 1) : undefined}
+          tags={project.data.tags}
+          lang={lang}
+        />
       ))}
-    </ul>
+    </Grid>
   </Section>
 
   <Footer slot="footer">
     <NavFooter />
   </Footer>
 </PageLayout>
-
-<style>
-  .project-list {
-    list-style: none;
-    padding: 0;
-  }
-  
-  .project-list li {
-    margin-bottom: 2rem;
-  }
-  
-  .project-list a {
-    text-decoration: none;
-    color: inherit;
-  }
-  
-  .project-list h2 {
-    margin-bottom: 0.5rem;
-  }
-  
-  .project-list p {
-    color: var(--color-text-secondary);
-    margin-bottom: 0.5rem;
-  }
-  
-  .project-year {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-  }
-</style>

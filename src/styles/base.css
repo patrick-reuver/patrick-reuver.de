@@ -31,7 +31,8 @@
   --space-2xl: 3rem;
   --space-3xl: 4rem;
 
-  --max-width: 720px;
+  --max-width: 1200px;
+  --prose-max-width: 720px;
   --nav-height: 64px;
 
   --transition-fast: 150ms ease;
