@@ -1,5 +1,57 @@
 ---
+interface Props {
+  variant?: 'default' | 'highlighted' | 'bordered';
+  size?: 'sm' | 'md' | 'lg' | 'xl';
+  class?: string;
+}
+
+const {
+  variant = 'default',
+  size = 'md',
+  class: className = ''
+} = Astro.props;
+
+const sizeMap = {
+  sm: 'var(--space-xl)',
+  md: 'var(--space-2xl)',
+  lg: 'var(--space-3xl)',
+  xl: 'var(--space-3xl)'
+};
 ---
-<section class="section">
+
+<section 
+  class:list={['section', `section-${variant}`, className]}
+  style={{ '--section-padding': sizeMap[size] }}
+>
   <slot />
 </section>
+
+<style>
+  .section {
+    padding: var(--section-padding, var(--space-2xl)) 0;
+    width: 100%;
+  }
+
+  /* Bordered variant */
+  .section-bordered {
+    border-top: 1px solid var(--color-border);
+    padding-top: var(--section-padding, var(--space-2xl));
+  }
+
+  .section-bordered + :global(.section-bordered) {
+    border-top: none;
+  }
+
+  /* Highlighted variant */
+  .section-highlighted {
+    background: var(--color-surface);
+    border-top: 1px solid var(--color-border);
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  @media (max-width: 640px) {
+    .section {
+      padding: var(--space-xl) 0;
+    }
+  }
+</style>

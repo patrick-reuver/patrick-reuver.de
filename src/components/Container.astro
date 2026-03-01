@@ -1,0 +1,47 @@
+---
+interface Props {
+  size?: 'sm' | 'md' | 'lg' | 'full';
+  padding?: boolean;
+  class?: string;
+}
+
+const {
+  size = 'md',
+  padding = true,
+  class: className = ''
+} = Astro.props;
+
+const sizeMap = {
+  sm: '640px',
+  md: '720px',
+  lg: '1024px',
+  full: '100%'
+};
+---
+
+<div 
+  class:list={['container', { 'container-padding': padding }, className]}
+  style={{ '--container-max': sizeMap[size] }}
+>
+  <slot />
+</div>
+
+<style>
+  .container {
+    width: 100%;
+    max-width: var(--container-max, 720px);
+    margin: 0 auto;
+  }
+
+  .container-padding {
+    padding-left: var(--space-lg);
+    padding-right: var(--space-lg);
+  }
+
+  @media (max-width: 640px) {
+    .container-padding {
+      padding-left: var(--space-md);
+      padding-right: var(--space-md);
+    }
+  }
+</style>

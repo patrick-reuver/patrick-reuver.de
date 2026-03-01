@@ -476,6 +476,216 @@ a:focus-visible {
 
 ---
 
+## Form Components
+
+### Contact Form
+
+A fully accessible, animated contact form with client-side validation.
+
+**Design Principles:**
+- Minimal, focused design with clear visual hierarchy
+- Smooth micro-interactions on focus, blur, and submit
+- Real-time validation with accessible error messages
+- Loading state during submission
+- Success/error feedback
+
+**Fields:**
+- Name (required, text input)
+- Email (required, email input with validation)
+- Subject (optional, select/dropdown)
+- Message (required, textarea)
+
+**States:**
+- Default: Clean input with subtle border
+- Focus: Accent color border with subtle glow
+- Error: Red border, error message below field
+- Success: Green checkmark indicator
+- Loading: Disabled state with spinner
+
+**Accessibility (WCAG AAA):**
+- All inputs have associated labels
+- Error messages linked via aria-describedby
+- aria-invalid on invalid fields
+- aria-live regions for dynamic feedback
+- Focus management on validation errors
+- Keyboard-navigable (Tab through all fields)
+- Skip link to main content
+
+```css
+.form-group {
+  margin-bottom: var(--space-lg);
+}
+
+.form-label {
+  display: block;
+  font-weight: 500;
+  margin-bottom: var(--space-sm);
+  color: var(--color-text);
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  width: 100%;
+  padding: var(--space-md);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  outline: none;
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px rgba(0, 194, 203, 0.15);
+}
+
+.form-input.error,
+.form-textarea.error,
+.form-select.error {
+  border-color: var(--color-error);
+}
+
+.form-input.error:focus,
+.form-textarea.error:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+}
+
+.form-error {
+  color: var(--color-error);
+  font-size: 0.875rem;
+  margin-top: var(--space-xs);
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.form-submit {
+  width: 100%;
+  padding: var(--space-md) var(--space-xl);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 1.125rem;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all var(--transition-normal);
+}
+
+.form-submit:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.form-success {
+  padding: var(--space-lg);
+  background: var(--color-surface);
+  border: 2px solid var(--color-success);
+  border-radius: 8px;
+  text-align: center;
+}
+```
+
+### Cal.com Booking Wrapper
+
+Embedded calendar widget for scheduling meetings.
+
+**Design Principles:**
+- Seamless integration with site theme
+- Responsive container that adapts to viewport
+- Loading state while Cal.com loads
+- Fallback for slower connections
+
+**Features:**
+- Dark/light mode support (matches site theme)
+- Custom accent color to match site (#00C2CB)
+- Optional pre-filled parameters (name, email)
+- Popup or inline embed mode
+
+**Accessibility:**
+- iframe with title="Calendar booking"
+- Loading indicator for screen readers
+- Fallback link to Cal.com directly
+
+```css
+.calcom-wrapper {
+  min-height: 700px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.calcom-wrapper iframe {
+  width: 100%;
+  height: 700px;
+  border: none;
+}
+
+.calcom-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 300px;
+  color: var(--color-text-muted);
+}
+
+.calcom-fallback {
+  text-align: center;
+  padding: var(--space-xl);
+}
+```
+
+---
+
+## Animation Guidelines
+
+### Micro-interactions
+
+Use animations for:
+- Button hover/focus states
+- Form field focus effects
+- Card hover lift effects
+- Success/error state transitions
+- Loading spinner
+
+**Timing:**
+- Micro-interactions: 150ms (--transition-fast)
+- State transitions: 250ms (--transition-normal)
+- Page elements: 400ms (--transition-slow)
+
+### Reduced Motion
+
+Respect `prefers-reduced-motion`:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+```
+
+### Accessible Focus States
+
+All interactive elements must have visible focus:
+
+```css
+:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+```
+
+---
+
 ## Implementation Order
 
 1. `src/styles/base.css` - CSS variables, reset, typography, utilities

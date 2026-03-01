@@ -1,0 +1,56 @@
+---
+interface Props {
+  columns?: number;
+  gap?: 'sm' | 'md' | 'lg';
+  minWidth?: string;
+  class?: string;
+}
+
+const {
+  columns = 2,
+  gap = 'md',
+  minWidth = '280px',
+  class: className = ''
+} = Astro.props;
+
+const gapMap = {
+  sm: 'var(--space-sm)',
+  md: 'var(--space-lg)',
+  lg: 'var(--space-xl)'
+};
+---
+
+<div 
+  class:list={['grid', className]}
+  style={{ 
+    '--grid-columns': columns, 
+    '--grid-gap': gapMap[gap],
+    '--grid-min-width': minWidth
+  }}
+>
+  <slot />
+</div>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(
+      auto-fill,
+      minmax(max(var(--grid-min-width, 280px), 100%), 1fr)
+    );
+    gap: var(--grid-gap);
+  }
+
+  .grid:has(> :nth-child(1)) {
+    grid-template-columns: repeat(
+      minmax(var(--grid-min-width, 280px), 1fr),
+      var(--grid-columns)
+    );
+  }
+
+  @media (max-width: 768px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

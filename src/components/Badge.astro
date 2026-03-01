@@ -1,0 +1,105 @@
+---
+interface Props {
+  variant?: 'default' | 'accent' | 'outline';
+  size?: 'sm' | 'md';
+  href?: string;
+  class?: string;
+}
+
+const {
+  variant = 'default',
+  size = 'md',
+  href,
+  class: className = ''
+} = Astro.props;
+
+const Tag = href ? 'a' : 'span';
+---
+
+<Tag
+  class:list={['badge', `badge-${variant}`, `badge-${size}`, className]}
+  href={href}
+>
+  <slot />
+</Tag>
+
+<style>
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    font-family: var(--font-body);
+    font-weight: 500;
+    border-radius: 9999px;
+    text-decoration: none;
+    transition: all var(--transition-fast);
+    white-space: nowrap;
+  }
+
+  .badge-sm {
+    font-size: 0.75rem;
+    padding: 0.125rem 0.5rem;
+  }
+
+  .badge-md {
+    font-size: 0.875rem;
+    padding: 0.25rem 0.75rem;
+  }
+
+  /* Default */
+  .badge-default {
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    border: 1px solid var(--color-border);
+  }
+
+  /* Accent */
+  .badge-accent {
+    background: var(--color-accent);
+    color: #000000;
+    border: 1px solid var(--color-accent);
+  }
+
+  [data-theme="dark"] .badge-accent {
+    color: #000000;
+  }
+
+  /* Outline */
+  .badge-outline {
+    background: transparent;
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+  }
+
+  /* Hover effects for linked badges */
+  a.badge:hover {
+    transform: translateY(-1px);
+  }
+
+  a.badge-default:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  a.badge-accent:hover {
+    background: var(--color-accent-hover);
+    border-color: var(--color-accent-hover);
+    box-shadow: 0 2px 8px rgba(0, 194, 203, 0.25);
+  }
+
+  a.badge-outline:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  /* Focus */
+  .badge:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    a.badge:hover {
+      transform: none;
+    }
+  }
+</style>
