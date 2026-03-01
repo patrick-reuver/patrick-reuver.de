@@ -1,4 +1,80 @@
-<footer>
-  <slot />
-  <p>© {new Date().getFullYear()} Patrick Reuver</p>
-</footer>
+---
+import { getEntryBySlug } from 'astro:content';
+import NavFooter from './navigation/nav-footer.astro';
+
+const profile = await getEntryBySlug('profiles', 'patrick');
+const currentYear = new Date().getFullYear();
+---
+
+<div class="footer-content">
+  <ul class="social-links">
+    {profile.data.socials
+      .filter((s) => s.active)
+      .map((s) => (
+        <li>
+          <a
+            href={s.url}
+            aria-label={`${s.platform}${s.description ? ` – ${s.description}` : ''}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <iconify-icon
+              icon={`simple-icons:${s.icon}`}
+              width="24"
+              height="24"
+            ></iconify-icon>
+          </a>
+        </li>
+      ))}
+  </ul>
+  
+  <NavFooter />
+  
+  <p class="copyright">
+    © {currentYear} Patrick Reuver
+  </p>
+</div>
+
+<style>
+  .footer-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-lg);
+  }
+
+  .social-links {
+    display: flex;
+    gap: var(--space-lg);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .social-links a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    color: var(--color-text-muted);
+    border-radius: 50%;
+    transition: all var(--transition-fast);
+  }
+
+  .social-links a:hover {
+    color: var(--color-accent);
+    background-color: var(--color-surface);
+  }
+
+  .social-links a:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .copyright {
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+    margin: 0;
+  }
+</style>

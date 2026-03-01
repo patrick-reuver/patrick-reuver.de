@@ -1,10 +1,81 @@
-<nav>
+---
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'Über mich' },
+  { href: '/portfolio', label: 'Portfolio' },
+  { href: '/cv', label: 'Lebenslauf' },
+  { href: '/blog', label: 'Blog' },
+  { href: '/contact', label: 'Kontakt' },
+];
+
+const currentPath = Astro.url.pathname;
+---
+
+<nav aria-label="Hauptnavigation">
   <ul>
-    <li><a href="/">Home</a></li>
-    <li><a href="/about">About</a></li>
-    <li><a href="/portfolio">Portfolio</a></li>
-    <li><a href="/cv">CV</a></li>
-    <li><a href="/blog">Blog</a></li>
-    <li><a href="/contact">Kontakt</a></li>
+    {navItems.map((item) => (
+      <li>
+        <a 
+          href={item.href} 
+          aria-current={currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href)) ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      </li>
+    ))}
+    <li>
+      <button 
+        class="theme-toggle" 
+        data-theme-toggle
+        aria-label="Farbschema wechseln"
+        title="Farbschema wechseln"
+      >
+        <iconify-icon class="theme-icon-light" icon="ph:sun-bold" width="20" height="20"></iconify-icon>
+        <iconify-icon class="theme-icon-dark" icon="ph:moon-bold" width="20" height="20"></iconify-icon>
+      </button>
+    </li>
   </ul>
 </nav>
+
+<style>
+  .theme-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+    color: var(--color-text);
+    transition: background-color var(--transition-fast), color var(--transition-fast);
+  }
+
+  .theme-toggle:hover {
+    background-color: var(--color-surface);
+    color: var(--color-accent);
+  }
+
+  .theme-toggle:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .theme-icon-light {
+    display: none;
+  }
+
+  .theme-icon-dark {
+    display: block;
+  }
+
+  :global([data-theme="light"]) .theme-icon-light {
+    display: block;
+  }
+
+  :global([data-theme="light"]) .theme-icon-dark {
+    display: none;
+  }
+</style>

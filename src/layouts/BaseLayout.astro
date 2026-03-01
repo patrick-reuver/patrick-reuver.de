@@ -1,26 +1,75 @@
 ---
+import '../styles/base.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
 const { title = 'Patrick Reuver', description = '' } = Astro.props;
 ---
 
 <!DOCTYPE html>
 <html lang="de">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title}</title>
-    {description && <meta name="description" content={description} />}
-  </head>
-  <body>
-    <header>
-      <slot name="header" />
-    </header>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="generator" content={Astro.generator} />
+  <title>{title}</title>
+  {description && <meta name="description" content={description} />}
+  
+  <link rel="preconnect" href="https://fonts.bunny.net" crossorigin />
+  <link href="https://fonts.bunny.net/css?family=dm-sans:400,500,600,700|general-sans:400,500,600|jetbrains-mono:400,500" rel="stylesheet" />
+  
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  
+  <script is:inline>
+    const getThemePreference = () => {
+      if (typeof localStorage !== 'undefined' && localStorage.getItem('theme')) {
+        return localStorage.getItem('theme');
+      }
+      return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    };
 
-    <main>
-      <slot />
-    </main>
+    const setTheme = (theme) => {
+      document.documentElement.setAttribute('data-theme', theme);
+      localStorage.setItem('theme', theme);
+    };
 
-    <footer>
-      <slot name="footer" />
-    </footer>
-  </body>
+    const theme = getThemePreference();
+    document.documentElement.setAttribute('data-theme', theme);
+  </script>
+
+  <script
+    src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"
+    defer
+  ></script>
+</head>
+
+<body>
+  <a href="#main-content" class="skip-link">Zum Hauptinhalt springen</a>
+  
+  <header class="nav-header">
+    <slot name="header" />
+  </header>
+
+  <main id="main-content">
+    <slot />
+  </main>
+
+  <footer class="site-footer">
+    <slot name="footer" />
+  </footer>
+
+  <script is:inline>
+    document.addEventListener('click', (e) => {
+      const themeToggle = e.target.closest('[data-theme-toggle]');
+      if (themeToggle) {
+        const currentTheme = document.documentElement.getAttribute('data-theme');
+        const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        setTheme(newTheme);
+      }
+    });
+  </script>
+</body>
 </html>

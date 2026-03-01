@@ -1,6 +1,18 @@
-<nav>
+---
+const footerNavItems = [
+  { href: '/impressum', label: 'Impressum' },
+  { href: '/datenschutz', label: 'Datenschutz' },
+];
+---
+
+<nav class="nav-footer" aria-label="Fußzeilen-Navigation">
   <ul>
-    <li><a href="/impressum">Impressum</a></li>
-    <li><a href="/datenschutz">Datenschutz</a></li>
+    {footerNavItems.map((item) => (
+      <li>
+        <a href={item.href}>
+          {item.label}
+        </a>
+      </li>
+    ))}
   </ul>
 </nav>
