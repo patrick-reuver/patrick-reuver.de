@@ -1,16 +1,20 @@
 ---
 import '../styles/base.css';
+import { getLangFromUrl } from '../i18n/utils';
 
 interface Props {
   title?: string;
   description?: string;
+  lang?: string;
 }
 
-const { title = 'Patrick Reuver', description = '' } = Astro.props;
+const { title = 'Patrick Reuver', description = '', lang: propsLang } = Astro.props;
+const urlLang = getLangFromUrl(Astro.url);
+const lang = propsLang || urlLang;
 ---
 
 <!DOCTYPE html>
-<html lang="de">
+<html lang={lang}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />

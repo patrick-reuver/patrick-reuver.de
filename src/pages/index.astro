@@ -1,26 +1,4 @@
 ---
-import PageLayout from '../layouts/PageLayout.astro';
-import NavHeader from '../components/navigation/nav-header.astro';
-import NavFooter from '../components/navigation/nav-footer.astro';
-import Footer from '../components/Footer.astro';
-import Section from '../components/Section.astro';
-import { getEntryBySlug } from 'astro:content';
-
-const page = await getEntryBySlug('pages', 'home');
-const { Content } = await page.render();
+import { defaultLang } from '../i18n/ui';
+return Astro.redirect(`/${defaultLang}/`);
 ---
-
-<PageLayout title={page.data.title}>
-  <!-- HEADER -->
-  <NavHeader slot="header" />
-
-  <!-- MAIN -->
-  <Section>
-    <Content />
-  </Section>
-
-  <!-- FOOTER -->
-  <Footer slot="footer">
-    <NavFooter />
-  </Footer>
-</PageLayout>

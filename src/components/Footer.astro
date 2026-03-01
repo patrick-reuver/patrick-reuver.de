@@ -1,12 +1,15 @@
 ---
-import { getEntryBySlug } from 'astro:content';
+import { getEntry } from 'astro:content';
+import { getLangFromUrl } from '../i18n/utils';
 import NavFooter from './navigation/nav-footer.astro';
 
-const profile = await getEntryBySlug('profiles', 'patrick');
+const lang = getLangFromUrl(Astro.url);
+const profile = await getEntry('profiles', `${lang}/patrick`);
 const currentYear = new Date().getFullYear();
 ---
 
 <div class="footer-content">
+  {profile && (
   <ul class="social-links">
     {profile.data.socials
       .filter((s) => s.active)
@@ -27,6 +30,7 @@ const currentYear = new Date().getFullYear();
         </li>
       ))}
   </ul>
+  )}
   
   <NavFooter />
   

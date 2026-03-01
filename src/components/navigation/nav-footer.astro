@@ -1,7 +1,13 @@
 ---
+import { getLangFromUrl, useTranslations, useTranslatedPath } from '../../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
 const footerNavItems = [
-  { href: '/impressum', label: 'Impressum' },
-  { href: '/datenschutz', label: 'Datenschutz' },
+  { href: '/impressum', labelKey: 'footer.impressum' },
+  { href: '/datenschutz', labelKey: 'footer.datenschutz' },
 ];
 ---
 
@@ -9,8 +15,8 @@ const footerNavItems = [
   <ul>
     {footerNavItems.map((item) => (
       <li>
-        <a href={item.href}>
-          {item.label}
+        <a href={translatePath(item.href)}>
+          {t(item.labelKey as any)}
         </a>
       </li>
     ))}

@@ -1,0 +1,41 @@
+---
+import ProjectLayout from '../../../layouts/ProjectLayout.astro';
+import NavHeader from '../../../components/navigation/nav-header.astro';
+import NavFooter from '../../../components/navigation/nav-footer.astro';
+import Footer from '../../../components/Footer.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  const paths = projects.map(project => {
+    const [lang, ...slugParts] = project.id.split('/');
+    const slug = slugParts.join('/').replace('.md', '');
+    return { 
+      params: { lang, slug: slug || undefined }, 
+      props: { project, lang } 
+    };
+  });
+  return paths;
+}
+
+const { project, lang } = Astro.props;
+const { Content, headings } = await render(project);
+---
+
+<ProjectLayout title={project.data.title} description={project.data.description} lang={lang}>
+  <NavHeader slot="header" />
+
+  <article class="project">
+    <header>
+      <h1>{project.data.title}</h1>
+      <p class="project-year">{project.data.year}</p>
+    </header>
+    <div class="content">
+      <Content />
+    </div>
+  </article>
+
+  <Footer slot="footer">
+    <NavFooter />
+  </Footer>
+</ProjectLayout>

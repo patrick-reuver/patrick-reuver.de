@@ -1,0 +1,55 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import NavHeader from '../../components/navigation/nav-header.astro';
+import NavFooter from '../../components/navigation/nav-footer.astro';
+import Footer from '../../components/Footer.astro';
+import Section from '../../components/Section.astro';
+import { getCollection, render } from 'astro:content';
+import { routes } from '../../i18n/ui';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  const paths: any[] = [];
+  
+  for (const page of pages) {
+    const parts = page.id.split('/');
+    if (parts.length !== 2 || parts[1] === 'home.md') continue;
+    
+    const [lang, filename] = parts;
+    const filenameWithoutExt = filename.replace('.md', '');
+    
+    paths.push({
+      params: { lang, page: filenameWithoutExt },
+      props: { page, lang }
+    });
+    
+    const langRoutes = routes[lang as keyof typeof routes];
+    if (langRoutes) {
+      const translatedSlug = langRoutes[filenameWithoutExt as keyof typeof langRoutes];
+      if (translatedSlug) {
+        paths.push({
+          params: { lang, page: translatedSlug },
+          props: { page, lang }
+        });
+      }
+    }
+  }
+  
+  return paths;
+}
+
+const { page, lang } = Astro.props;
+const { Content } = await page.render();
+---
+
+<PageLayout title={page.data.title} lang={lang}>
+  <NavHeader slot="header" />
+
+  <Section>
+    <Content />
+  </Section>
+
+  <Footer slot="footer">
+    <NavFooter />
+  </Footer>
+</PageLayout>

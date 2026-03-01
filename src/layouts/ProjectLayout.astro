@@ -1,0 +1,12 @@
+---
+import BaseLayout from './BaseLayout.astro';
+const { title, year, tags, description, lang = 'en' } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} lang={lang}>
+  <slot name="header" slot="header" />
+  <article>
+    <slot />
+  </article>
+  <slot name="footer" slot="footer" />
+</BaseLayout>

@@ -1,14 +1,21 @@
 ---
+import { getLangFromUrl, useTranslations, useTranslatedPath } from '../../i18n/utils';
+import LanguagePicker from '../LanguagePicker.astro';
+
+const lang = getLangFromUrl(Astro.url);
+const t = useTranslations(lang);
+const translatePath = useTranslatedPath(lang);
+
 const navItems = [
-  { href: '/', label: 'Home' },
-  { href: '/about', label: 'Über mich' },
-  { href: '/portfolio', label: 'Portfolio' },
-  { href: '/cv', label: 'Lebenslauf' },
-  { href: '/blog', label: 'Blog' },
-  { href: '/contact', label: 'Kontakt' },
+  { href: '/', labelKey: 'nav.home' },
+  { href: '/about', labelKey: 'nav.about' },
+  { href: '/projects', labelKey: 'nav.projects' },
+  { href: '/cv', labelKey: 'nav.cv' },
+  { href: '/blog', labelKey: 'nav.blog' },
 ];
 
 const currentPath = Astro.url.pathname;
+const normalizedPath = currentPath.replace(`/${lang}`, '') || '/';
 ---
 
 <nav aria-label="Hauptnavigation">
@@ -16,13 +23,16 @@ const currentPath = Astro.url.pathname;
     {navItems.map((item) => (
       <li>
         <a 
-          href={item.href} 
-          aria-current={currentPath === item.href || (item.href !== '/' && currentPath.startsWith(item.href)) ? 'page' : undefined}
+          href={translatePath(item.href)} 
+          aria-current={normalizedPath === item.href || (item.href !== '/' && normalizedPath.startsWith(item.href)) ? 'page' : undefined}
         >
-          {item.label}
+          {t(item.labelKey as any)}
         </a>
       </li>
     ))}
+    <li>
+      <LanguagePicker />
+    </li>
     <li>
       <button 
         class="theme-toggle" 

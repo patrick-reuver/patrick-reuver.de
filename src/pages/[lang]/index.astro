@@ -1,0 +1,37 @@
+---
+import PageLayout from '../../layouts/PageLayout.astro';
+import NavHeader from '../../components/navigation/nav-header.astro';
+import NavFooter from '../../components/navigation/nav-footer.astro';
+import Footer from '../../components/Footer.astro';
+import Section from '../../components/Section.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const pages = await getCollection('pages');
+  const paths = pages
+    .filter(page => {
+      const parts = page.id.split('/');
+      return parts.length === 2 && parts[1] === 'home.md';
+    })
+    .map(page => {
+      const [lang] = page.id.split('/');
+      return { params: { lang }, props: { page, lang } };
+    });
+  return paths;
+}
+
+const { page, lang } = Astro.props;
+const { Content } = await page.render();
+---
+
+<PageLayout title={page.data.title} lang={lang}>
+  <NavHeader slot="header" />
+
+  <Section>
+    <Content />
+  </Section>
+
+  <Footer slot="footer">
+    <NavFooter />
+  </Footer>
+</PageLayout>

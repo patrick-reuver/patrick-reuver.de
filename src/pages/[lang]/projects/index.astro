@@ -1,0 +1,79 @@
+---
+import PageLayout from '../../../layouts/PageLayout.astro';
+import NavHeader from '../../../components/navigation/nav-header.astro';
+import NavFooter from '../../../components/navigation/nav-footer.astro';
+import Footer from '../../../components/Footer.astro';
+import Section from '../../../components/Section.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  const langs = [...new Set(projects.map(project => project.id.split('/')[0]))];
+  
+  return langs.map(lang => {
+    const langProjects = projects
+      .filter(project => project.id.startsWith(lang + '/'))
+      .sort((a, b) => b.data.year - a.data.year);
+    
+    return {
+      params: { lang },
+      props: { projects: langProjects, lang }
+    };
+  });
+}
+
+const { projects, lang } = Astro.props;
+---
+
+<PageLayout title={lang === 'de' ? 'Projekte' : 'Projects'} lang={lang}>
+  <NavHeader slot="header" />
+
+  <Section>
+    <h1>{lang === 'de' ? 'Projekte' : 'Projects'}</h1>
+    <ul class="project-list">
+      {projects.map(project => (
+        <li>
+          <a href={`/${lang}/projects/${project.id.split('/')[1].replace('.md', '')}`}>
+            <h2>{project.data.title}</h2>
+            <p>{project.data.description}</p>
+            <span class="project-year">{project.data.year}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  </Section>
+
+  <Footer slot="footer">
+    <NavFooter />
+  </Footer>
+</PageLayout>
+
+<style>
+  .project-list {
+    list-style: none;
+    padding: 0;
+  }
+  
+  .project-list li {
+    margin-bottom: 2rem;
+  }
+  
+  .project-list a {
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  .project-list h2 {
+    margin-bottom: 0.5rem;
+  }
+  
+  .project-list p {
+    color: var(--color-text-secondary);
+    margin-bottom: 0.5rem;
+  }
+  
+  .project-year {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+  }
+</style>

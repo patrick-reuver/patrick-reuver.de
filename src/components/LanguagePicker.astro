@@ -1,0 +1,67 @@
+---
+import { languages } from '../i18n/ui';
+import { getLangFromUrl, useTranslatedPath } from '../i18n/utils';
+
+const lang = getLangFromUrl(Astro.url);
+const translatePath = useTranslatedPath(lang);
+const route = Astro.url.pathname;
+---
+
+<ul class="language-picker">
+  {Object.entries(languages).map(([l, label]) => (
+    <li>
+      <a 
+        href={translatePath(route === '/' ? '/' : route.replace(`/${lang}`, ''), l)} 
+        class:list={[{ active: l === lang }]}
+        aria-label={`Switch to ${label}`}
+        title={label}
+      >
+        {l.toUpperCase()}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .language-picker {
+    display: flex;
+    gap: 0.25rem;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  
+  .language-picker li {
+    margin: 0;
+  }
+  
+  .language-picker a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    padding: 0 0.5rem;
+    text-decoration: none;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    transition: all 0.2s ease;
+    border: 1px solid var(--color-border, #e5e5e5);
+    background-color: var(--color-surface, transparent);
+    color: var(--color-text-secondary, #666);
+  }
+  
+  .language-picker a:hover {
+    background-color: var(--color-surface-hover, #f5f5f5);
+    border-color: var(--color-accent, #0066cc);
+  }
+  
+  .language-picker a.active {
+    background-color: var(--color-accent, #0066cc);
+    border-color: var(--color-accent, #0066cc);
+    color: white;
+  }
+</style>

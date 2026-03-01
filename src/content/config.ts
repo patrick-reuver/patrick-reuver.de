@@ -3,7 +3,7 @@ import { defineCollection } from 'astro:content';
 import { projectSchema } from '../schemas/project.schema';
 import { blogSchema } from '../schemas/blog.schema';
 import { pageSchema } from '../schemas/page.schema';
-import { profilesSchema } from '../schemas/profiles.schema';
+import { profileSchema } from '../schemas/profiles.schema';
 
 const projects = defineCollection({
     schema: projectSchema,
@@ -17,13 +17,13 @@ const pages = defineCollection({
     schema: pageSchema,
 });
 
-const profiles = defineCollection({
-    schema: profilesSchema,
+const profile = defineCollection({
+    schema: profileSchema,
 });
 
 export const collections = {
     projects,
     blog,
     pages,
-    profiles,
+    profile,
 };
