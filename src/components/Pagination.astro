@@ -1,0 +1,209 @@
+---
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  baseUrl: string;
+  class?: string;
+}
+
+const { currentPage, totalPages, baseUrl, class: className = '' } = Astro.props;
+
+const getPageNumbers = () => {
+  const pages: (number | string)[] = [];
+  const maxVisible = 5;
+  
+  if (totalPages <= maxVisible) {
+    for (let i = 1; i <= totalPages; i++) pages.push(i);
+  } else {
+    if (currentPage <= 3) {
+      for (let i = 1; i <= 4; i++) pages.push(i);
+      pages.push('...');
+      pages.push(totalPages);
+    } else if (currentPage >= totalPages - 2) {
+      pages.push(1);
+      pages.push('...');
+      for (let i = totalPages - 3; i <= totalPages; i++) pages.push(i);
+    } else {
+      pages.push(1);
+      pages.push('...');
+      for (let i = currentPage - 1; i <= currentPage + 1; i++) pages.push(i);
+      pages.push('...');
+      pages.push(totalPages);
+    }
+  }
+  
+  return pages;
+};
+
+const pageNumbers = getPageNumbers();
+const prevPage = currentPage > 1 ? currentPage - 1 : null;
+const nextPage = currentPage < totalPages ? currentPage + 1 : null;
+
+const formatUrl = (page: number) => {
+  const separator = baseUrl.includes('?') ? '&' : '?';
+  return page === 1 ? baseUrl : `${baseUrl}${separator}page=${page}`;
+};
+---
+
+<nav aria-label="Pagination" class:list={['pagination', className]}>
+  <ul class="pagination-list">
+    <!-- Previous -->
+    <li class="pagination-item">
+      {prevPage ? (
+        <a 
+          href={formatUrl(prevPage)} 
+          class="pagination-link pagination-prev"
+          aria-label="Previous page"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span class="pagination-text">Previous</span>
+        </a>
+      ) : (
+        <span class="pagination-link pagination-disabled" aria-disabled="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          <span class="pagination-text">Previous</span>
+        </span>
+      )}
+    </li>
+
+    <!-- Page numbers -->
+    {pageNumbers.map((page) => (
+      <li class="pagination-item">
+        {page === '...' ? (
+          <span class="pagination-ellipsis" aria-hidden="true">...</span>
+        ) : page === currentPage ? (
+          <span aria-current="page" class="pagination-current">
+            {page}
+          </span>
+        ) : (
+          <a href={formatUrl(page as number)} class="pagination-link">
+            {page}
+          </a>
+        )}
+      </li>
+    ))}
+
+    <!-- Next -->
+    <li class="pagination-item">
+      {nextPage ? (
+        <a 
+          href={formatUrl(nextPage)} 
+          class="pagination-link pagination-next"
+          aria-label="Next page"
+        >
+          <span class="pagination-text">Next</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </a>
+      ) : (
+        <span class="pagination-link pagination-disabled" aria-disabled="true">
+          <span class="pagination-text">Next</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </span>
+      )}
+    </li>
+  </ul>
+</nav>
+
+<style>
+  .pagination {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    padding: var(--space-lg) 0;
+  }
+
+  .pagination-list {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .pagination-item {
+    display: flex;
+    align-items: center;
+  }
+
+  .pagination-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-xs);
+    min-width: 40px;
+    height: 40px;
+    padding: 0 var(--space-sm);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: all var(--transition-fast);
+  }
+
+  .pagination-link:hover:not(.pagination-disabled) {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+    background: var(--color-surface);
+  }
+
+  .pagination-link:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .pagination-current {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    padding: 0 var(--space-sm);
+    font-family: var(--font-body);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: #000000;
+    background: var(--color-accent);
+    border-radius: 8px;
+  }
+
+  [data-theme="dark"] .pagination-current {
+    color: #000000;
+  }
+
+  .pagination-disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .pagination-ellipsis {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    height: 40px;
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+
+  .pagination-text {
+    display: none;
+  }
+
+  @media (min-width: 480px) {
+    .pagination-text {
+      display: inline;
+    }
+  }
+</style>

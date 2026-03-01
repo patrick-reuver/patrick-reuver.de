@@ -1,0 +1,178 @@
+---
+import Avatar from './Avatar.astro';
+
+interface Social {
+  platform: string;
+  url: string;
+  icon: string;
+  active?: boolean;
+  description?: string;
+}
+
+interface Author {
+  name: string;
+  bio?: string;
+  avatar?: string;
+  socials?: Social[];
+}
+
+interface Props {
+  name: string;
+  bio?: string;
+  avatar?: string;
+  socials?: Social[];
+  size?: 'sm' | 'md' | 'lg';
+  class?: string;
+}
+
+const {
+  name,
+  bio,
+  avatar,
+  socials = [],
+  size = 'md',
+  class: className = ''
+} = Astro.props;
+
+const sizeMap = {
+  sm: '48px',
+  md: '64px',
+  lg: '80px'
+};
+---
+
+<aside class:list={['author-info', `author-info-${size}`, className]}>
+  <Avatar 
+    src={avatar} 
+    alt={name} 
+    size={size === 'sm' ? 'md' : size === 'lg' ? 'xl' : 'lg'}
+    fallback={name}
+  />
+  
+  <div class="author-info-content">
+    <h3 class="author-info-name">{name}</h3>
+    
+    {bio && (
+      <p class="author-info-bio">{bio}</p>
+    )}
+    
+    {socials.length > 0 && (
+      <div class="author-info-socials">
+        {socials
+          .filter(s => s.active !== false)
+          .map((social) => (
+            <a 
+              href={social.url}
+              class="author-info-social"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`${social.platform}${social.description ? ` - ${social.description}` : ''}`}
+            >
+              <iconify-icon icon={`simple-icons:${social.icon}`} width="20" height="20"></iconify-icon>
+            </a>
+          ))
+        }
+      </div>
+    )}
+  </div>
+</aside>
+
+<style>
+  .author-info {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-lg);
+    padding: var(--space-xl);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+  }
+
+  .author-info-sm {
+    gap: var(--space-md);
+    padding: var(--space-lg);
+  }
+
+  .author-info-lg {
+    gap: var(--space-xl);
+    padding: var(--space-2xl);
+  }
+
+  .author-info-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .author-info-name {
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0 0 var(--space-xs);
+  }
+
+  .author-info-sm .author-info-name {
+    font-size: 1rem;
+  }
+
+  .author-info-lg .author-info-name {
+    font-size: 1.25rem;
+  }
+
+  .author-info-bio {
+    font-size: 0.9375rem;
+    line-height: 1.6;
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-md);
+  }
+
+  .author-info-sm .author-info-bio {
+    font-size: 0.875rem;
+  }
+
+  .author-info-socials {
+    display: flex;
+    gap: var(--space-sm);
+  }
+
+  .author-info-social {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    color: var(--color-text-muted);
+    border-radius: 8px;
+    border: 1px solid var(--color-border);
+    transition: all var(--transition-fast);
+  }
+
+  .author-info-social:hover {
+    color: var(--color-accent);
+    border-color: var(--color-accent);
+    transform: translateY(-2px);
+  }
+
+  .author-info-social:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  @media (max-width: 480px) {
+    .author-info {
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .author-info-socials {
+      justify-content: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .author-info-social:hover {
+      transform: none;
+    }
+  }
+</style>

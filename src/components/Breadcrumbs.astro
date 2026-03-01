@@ -1,0 +1,104 @@
+---
+interface BreadcrumbItem {
+  label: string;
+  href?: string;
+}
+
+interface Props {
+  items: BreadcrumbItem[];
+  class?: string;
+}
+
+const { items, class: className = '' } = Astro.props;
+---
+
+<nav aria-label="Breadcrumb" class:list={['breadcrumbs', className]}>
+  <ol class="breadcrumbs-list">
+    {items.map((item, index) => {
+      const isLast = index === items.length - 1;
+      return (
+        <li class="breadcrumbs-item">
+          {isLast || !item.href ? (
+            <span aria-current={isLast ? 'page' : undefined} class="breadcrumbs-current">
+              {item.label}
+            </span>
+          ) : (
+            <>
+              <a href={item.href} class="breadcrumbs-link">
+                {item.label}
+              </a>
+              <span class="breadcrumbs-separator" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
+            </>
+          )}
+        </li>
+      );
+    })}
+  </ol>
+</nav>
+
+<style>
+  .breadcrumbs {
+    width: 100%;
+  }
+
+  .breadcrumbs-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-xs);
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+
+  .breadcrumbs-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+  }
+
+  .breadcrumbs-item:not(:last-child)::after {
+    content: '';
+  }
+
+  .breadcrumbs-link {
+    color: var(--color-text-muted);
+    text-decoration: none;
+    font-size: 0.875rem;
+    transition: color var(--transition-fast);
+    display: flex;
+    align-items: center;
+  }
+
+  .breadcrumbs-link:hover {
+    color: var(--color-accent);
+  }
+
+  .breadcrumbs-link:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+    border-radius: 4px;
+  }
+
+  .breadcrumbs-separator {
+    color: var(--color-text-muted);
+    display: flex;
+    align-items: center;
+    opacity: 0.5;
+  }
+
+  .breadcrumbs-separator svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .breadcrumbs-current {
+    color: var(--color-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+</style>

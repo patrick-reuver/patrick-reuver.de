@@ -1,0 +1,419 @@
+---
+interface Props {
+  subjects?: string[];
+  class?: string;
+}
+
+const { subjects = [], class: className = '' } = Astro.props;
+---
+
+<form 
+  class:list={['contact-form', className]}
+  name="contact"
+  method="POST"
+  data-netlify="true"
+  netlify-honeypot="bot-field"
+>
+  <!-- Honeypot for spam prevention -->
+  <p class="visually-hidden">
+    <label>
+      Don't fill this out if you're human: 
+      <input name="bot-field" tabindex="-1" autocomplete="off" />
+    </label>
+  </p>
+
+  <div class="form-group">
+    <label for="name" class="form-label">
+      Name <span class="form-required" aria-hidden="true">*</span>
+    </label>
+    <input 
+      type="text" 
+      id="name" 
+      name="name" 
+      required
+      class="form-input"
+      autocomplete="name"
+      aria-required="true"
+    />
+    <p class="form-error" id="name-error" role="alert" aria-live="polite"></p>
+  </div>
+
+  <div class="form-group">
+    <label for="email" class="form-label">
+      Email <span class="form-required" aria-hidden="true">*</span>
+    </label>
+    <input 
+      type="email" 
+      id="email" 
+      name="email" 
+      required
+      class="form-input"
+      autocomplete="email"
+      aria-required="true"
+    />
+    <p class="form-error" id="email-error" role="alert" aria-live="polite"></p>
+  </div>
+
+  {subjects.length > 0 && (
+    <div class="form-group">
+      <label for="subject" class="form-label">Subject</label>
+      <select 
+        id="subject" 
+        name="subject"
+        class="form-select"
+      >
+        <option value="">Select a subject</option>
+        {subjects.map((subject) => (
+          <option value={subject}>{subject}</option>
+        ))}
+      </select>
+    </div>
+  )}
+
+  <div class="form-group">
+    <label for="message" class="form-label">
+      Message <span class="form-required" aria-hidden="true">*</span>
+    </label>
+    <textarea 
+      id="message" 
+      name="message" 
+      required
+      rows="5"
+      class="form-textarea"
+      aria-required="true"
+    ></textarea>
+    <p class="form-error" id="message-error" role="alert" aria-live="polite"></p>
+  </div>
+
+  <div class="form-submit">
+    <button type="submit" class="btn btn-primary btn-lg form-submit-btn">
+      <span class="form-submit-text">Send Message</span>
+      <span class="form-submit-loading">
+        <svg class="spinner" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="10" stroke-opacity="0.25" />
+          <path d="M12 2a10 10 0 0 1 10 10" stroke-linecap="round" />
+        </svg>
+        Sending...
+      </span>
+    </button>
+  </div>
+
+  <div class="form-success" id="form-success" role="status" aria-live="polite">
+    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline points="22 4 12 14.01 9 11.01" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <h3>Message Sent!</h3>
+    <p>Thank you for reaching out. I'll get back to you as soon as possible.</p>
+  </div>
+</form>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const form = document.querySelector('.contact-form') as HTMLFormElement;
+    const successEl = document.getElementById('form-success');
+    const submitBtn = form?.querySelector('.form-submit-btn') as HTMLButtonElement;
+
+    if (!form || !successEl || !submitBtn) return;
+
+    const validateEmail = (email: string) => {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+    };
+
+    const showError = (input: HTMLInputElement | HTMLTextAreaElement, message: string) => {
+      const errorEl = document.getElementById(`${input.id}-error`);
+      input.setAttribute('aria-invalid', 'true');
+      input.classList.add('form-input-error');
+      if (errorEl) {
+        errorEl.textContent = message;
+        input.setAttribute('aria-describedby', errorEl.id);
+      }
+    };
+
+    const clearError = (input: HTMLInputElement | HTMLTextAreaElement) => {
+      const errorEl = document.getElementById(`${input.id}-error`);
+      input.removeAttribute('aria-invalid');
+      input.classList.remove('form-input-error');
+      if (errorEl) {
+        errorEl.textContent = '';
+        input.removeAttribute('aria-describedby');
+      }
+    };
+
+    // Real-time validation
+    const nameInput = document.getElementById('name') as HTMLInputElement;
+    const emailInput = document.getElementById('email') as HTMLInputElement;
+    const messageInput = document.getElementById('message') as HTMLTextAreaElement;
+
+    nameInput?.addEventListener('blur', () => {
+      if (nameInput.value.trim() === '') {
+        showError(nameInput, 'Please enter your name');
+      } else {
+        clearError(nameInput);
+      }
+    });
+
+    emailInput?.addEventListener('blur', () => {
+      if (emailInput.value.trim() === '') {
+        showError(emailInput, 'Please enter your email address');
+      } else if (!validateEmail(emailInput.value)) {
+        showError(emailInput, 'Please enter a valid email address');
+      } else {
+        clearError(emailInput);
+      }
+    });
+
+    messageInput?.addEventListener('blur', () => {
+      if (messageInput.value.trim() === '') {
+        showError(messageInput, 'Please enter your message');
+      } else if (messageInput.value.trim().length < 10) {
+        showError(messageInput, 'Message must be at least 10 characters');
+      } else {
+        clearError(messageInput);
+      }
+    });
+
+    // Clear errors on input
+    [nameInput, emailInput, messageInput].forEach(input => {
+      input?.addEventListener('input', () => clearError(input));
+    });
+
+    // Form submission
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      // Validate all fields
+      let isValid = true;
+
+      if (nameInput.value.trim() === '') {
+        showError(nameInput, 'Please enter your name');
+        isValid = false;
+      }
+
+      if (emailInput.value.trim() === '') {
+        showError(emailInput, 'Please enter your email address');
+        isValid = false;
+      } else if (!validateEmail(emailInput.value)) {
+        showError(emailInput, 'Please enter a valid email address');
+        isValid = false;
+      }
+
+      if (messageInput.value.trim() === '') {
+        showError(messageInput, 'Please enter your message');
+        isValid = false;
+      } else if (messageInput.value.trim().length < 10) {
+        showError(messageInput, 'Message must be at least 10 characters');
+        isValid = false;
+      }
+
+      if (!isValid) {
+        // Focus first error field
+        const firstError = form.querySelector('[aria-invalid="true"]') as HTMLElement;
+        firstError?.focus();
+        return;
+      }
+
+      // Show loading state
+      submitBtn.disabled = true;
+      submitBtn.classList.add('btn-loading');
+      submitBtn.setAttribute('aria-busy', 'true');
+
+      try {
+        const formData = new FormData(form);
+        
+        const response = await fetch('/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(formData as any).toString()
+        });
+
+        if (response.ok) {
+          form.classList.add('form-submitted');
+          form.reset();
+        } else {
+          throw new Error('Form submission failed');
+        }
+      } catch (error) {
+        showError(messageInput, 'Something went wrong. Please try again.');
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('btn-loading');
+        submitBtn.removeAttribute('aria-busy');
+      }
+    });
+  });
+</script>
+
+<style>
+  .contact-form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-lg);
+    max-width: 560px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .form-label {
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-text);
+  }
+
+  .form-required {
+    color: var(--color-error);
+  }
+
+  .form-input,
+  .form-textarea,
+  .form-select {
+    width: 100%;
+    padding: var(--space-md);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    color: var(--color-text);
+    background: var(--color-surface);
+    border: 2px solid var(--color-border);
+    border-radius: 8px;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+    min-height: 44px;
+  }
+
+  .form-textarea {
+    resize: vertical;
+    min-height: 120px;
+  }
+
+  .form-input:focus,
+  .form-textarea:focus,
+  .form-select:focus {
+    outline: none;
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(0, 194, 203, 0.15);
+  }
+
+  .form-input-error {
+    border-color: var(--color-error);
+  }
+
+  .form-input-error:focus {
+    box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+  }
+
+  .form-error {
+    font-size: 0.875rem;
+    color: var(--color-error);
+    margin: 0;
+    min-height: 1.25em;
+  }
+
+  .form-submit {
+    margin-top: var(--space-md);
+  }
+
+  .form-submit-btn {
+    width: 100%;
+    min-height: 52px;
+  }
+
+  .form-submit-loading {
+    display: none;
+    align-items: center;
+    gap: var(--space-sm);
+  }
+
+  .btn-loading .form-submit-text {
+    display: none;
+  }
+
+  .btn-loading .form-submit-loading {
+    display: flex;
+  }
+
+  .spinner {
+    width: 1.25em;
+    height: 1.25em;
+    animation: spin 0.8s linear infinite;
+  }
+
+  .form-success {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: var(--space-2xl);
+    background: var(--color-surface);
+    border: 2px solid var(--color-success);
+    border-radius: 12px;
+    gap: var(--space-md);
+    animation: fadeInUp 0.4s ease-out;
+  }
+
+  .form-success svg {
+    color: var(--color-success);
+  }
+
+  .form-success h3 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--color-text);
+    margin: 0;
+  }
+
+  .form-success p {
+    font-size: 1rem;
+    color: var(--color-text-muted);
+    margin: 0;
+  }
+
+  .form-submitted .form-success {
+    display: flex;
+  }
+
+  .form-submitted .form-group,
+  .form-submitted .form-submit {
+    display: none;
+  }
+
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .spinner {
+      animation: none;
+    }
+
+    .form-success {
+      animation: none;
+    }
+  }
+</style>

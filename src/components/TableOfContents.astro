@@ -1,0 +1,193 @@
+---
+interface Heading {
+  depth: number;
+  slug: string;
+  text: string;
+}
+
+interface Props {
+  headings: Heading[];
+  variant?: 'sidebar' | 'inline';
+  class?: string;
+}
+
+const { headings = [], variant = 'sidebar', class: className = '' } = Astro.props;
+
+const filteredHeadings = headings.filter(h => h.depth >= 2 && h.depth <= 3);
+---
+
+{filteredHeadings.length > 0 && (
+  <nav 
+    aria-label="Table of contents" 
+    class:list={['toc', `toc-${variant}`, className]}
+  >
+    <h2 class="toc-title">On this page</h2>
+    <ul class="toc-list">
+      {filteredHeadings.map((heading) => (
+        <li class:list={['toc-item', `toc-item-${heading.depth}`]}>
+          <a 
+            href={`#${heading.slug}`}
+            class="toc-link"
+            data-toc-link
+          >
+            {heading.text}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const tocLinks = document.querySelectorAll('[data-toc-link]');
+    const headings = Array.from(tocLinks).map(link => {
+      const href = link.getAttribute('href');
+      if (!href) return null;
+      const id = href.slice(1);
+      return document.getElementById(id);
+    }).filter(Boolean) as HTMLElement[];
+
+    if (headings.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            tocLinks.forEach(link => link.classList.remove('toc-link-active'));
+            const activeLink = document.querySelector(`[href="#${entry.target.id}"]`);
+            activeLink?.classList.add('toc-link-active');
+          }
+        });
+      },
+      {
+        rootMargin: '-80px 0px -60% 0px',
+        threshold: 0
+      }
+    );
+
+    headings.forEach(heading => {
+      if (heading) observer.observe(heading);
+    });
+
+    // Smooth scroll
+    tocLinks.forEach(link => {
+      link.addEventListener('click', (e) => {
+        e.preventDefault();
+        const href = (e.currentTarget as HTMLAnchorElement).getAttribute('href');
+        if (!href) return;
+        
+        const target = document.getElementById(href.slice(1));
+        if (!target) return;
+
+        const targetPosition = target.getBoundingClientRect().top + window.scrollY - 100;
+        
+        window.scrollTo({
+          top: targetPosition,
+          behavior: 'smooth'
+        });
+
+        // Update URL without jump
+        history.pushState(null, '', href);
+      });
+    });
+  });
+</script>
+
+<style>
+  .toc {
+    position: relative;
+  }
+
+  .toc-title {
+    font-family: var(--font-heading);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--color-text-muted);
+    margin: 0 0 var(--space-md);
+  }
+
+  .toc-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+  }
+
+  .toc-item-2 {
+    padding-left: 0;
+  }
+
+  .toc-item-3 {
+    padding-left: var(--space-md);
+  }
+
+  .toc-link {
+    display: block;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    padding: var(--space-xs) var(--space-sm);
+    border-left: 2px solid var(--color-border);
+    transition: all var(--transition-fast);
+  }
+
+  .toc-link:hover {
+    color: var(--color-accent);
+    border-left-color: var(--color-accent);
+  }
+
+  .toc-link:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+
+  .toc-link-active {
+    color: var(--color-accent);
+    border-left-color: var(--color-accent);
+    font-weight: 500;
+  }
+
+  /* Sidebar variant */
+  .toc-sidebar {
+    position: sticky;
+    top: calc(var(--nav-height, 64px) + var(--space-xl));
+    max-height: calc(100vh - var(--nav-height, 64px) - var(--space-3xl));
+    overflow-y: auto;
+    padding-right: var(--space-md);
+  }
+
+  /* Inline variant */
+  .toc-inline .toc-list {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+  }
+
+  .toc-inline .toc-link {
+    padding: var(--space-xs) var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: 9999px;
+    border-left: none;
+  }
+
+  .toc-inline .toc-link:hover,
+  .toc-inline .toc-link-active {
+    border-color: var(--color-accent);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .toc-link {
+      transition: none;
+    }
+
+    html {
+      scroll-behavior: auto;
+    }
+  }
+</style>

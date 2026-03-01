@@ -1,0 +1,185 @@
+---
+interface Prefill {
+  name?: string;
+  email?: string;
+  notes?: string;
+}
+
+interface Props {
+  username: string;
+  eventSlug?: string;
+  mode?: 'inline' | 'popup';
+  prefill?: Prefill;
+  class?: string;
+}
+
+const {
+  username,
+  eventSlug,
+  mode = 'inline',
+  prefill = {},
+  class: className = ''
+} = Astro.props;
+
+const calUrl = eventSlug 
+  ? `https://cal.com/${username}/${eventSlug}`
+  : `https://cal.com/${username}`;
+
+const buildPrefillParams = () => {
+  const params = new URLSearchParams();
+  if (prefill.name) params.set('name', prefill.name);
+  if (prefill.email) params.set('email', prefill.email);
+  if (prefill.notes) params.set('notes', prefill.notes);
+  return params.toString();
+};
+
+const embedUrl = `${calUrl}?${buildPrefillParams()}&embed=${mode === 'inline' ? 'true' : 'false'}`;
+---
+
+<div class:list={['cal-booking', className]} data-mode={mode}>
+  {mode === 'inline' ? (
+    <>
+      <div class="cal-booking-loading" aria-live="polite">
+        <div class="cal-booking-spinner"></div>
+        <p>Loading calendar...</p>
+      </div>
+      <iframe
+        src={embedUrl}
+        title="Booking calendar"
+        class="cal-booking-iframe"
+        loading="lazy"
+        allow="camera; microphone; fullscreen; speaker; display-capture"
+      ></iframe>
+      <a 
+        href={calUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="cal-booking-fallback"
+      >
+        Open calendar in new tab
+      </a>
+    </>
+  ) : (
+    <a 
+      href={calUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn btn-primary btn-lg cal-booking-button"
+    >
+      <iconify-icon icon="ph:calendar-blank-bold" width="20" height="20"></iconify-icon>
+      <span>Book a Meeting</span>
+    </a>
+  )}
+</div>
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const booking = document.querySelector('.cal-booking');
+    if (!booking) return;
+
+    const iframe = booking.querySelector('.cal-booking-iframe') as HTMLIFrameElement;
+    const loading = booking.querySelector('.cal-booking-loading');
+    const fallback = booking.querySelector('.cal-booking-fallback');
+
+    if (iframe && loading) {
+      iframe.addEventListener('load', () => {
+        loading.classList.add('cal-booking-loaded');
+        setTimeout(() => {
+          loading.setAttribute('hidden', '');
+        }, 300);
+      });
+
+      iframe.addEventListener('error', () => {
+        loading.classList.add('cal-booking-error');
+        if (fallback) {
+          (fallback as HTMLElement).style.display = 'inline-flex';
+        }
+      });
+    }
+  });
+</script>
+
+<style>
+  .cal-booking {
+    position: relative;
+    width: 100%;
+  }
+
+  /* Inline mode */
+  .cal-booking[data-mode="inline"] {
+    min-height: 700px;
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+  }
+
+  .cal-booking-iframe {
+    width: 100%;
+    height: 700px;
+    border: none;
+    background: var(--color-surface);
+    transition: opacity var(--transition-normal);
+  }
+
+  .cal-booking-loading {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-md);
+    background: var(--color-surface);
+    color: var(--color-text-muted);
+    font-size: 0.9375rem;
+    z-index: 1;
+    transition: opacity var(--transition-normal);
+  }
+
+  .cal-booking-loaded .cal-booking-loading {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .cal-booking-spinner {
+    width: 32px;
+    height: 32px;
+    border: 3px solid var(--color-border);
+    border-top-color: var(--color-accent);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  .cal-booking-fallback {
+    display: none;
+    margin-top: var(--space-lg);
+    color: var(--color-text-muted);
+    font-size: 0.875rem;
+  }
+
+  .cal-booking-error .cal-booking-loading {
+    color: var(--color-error);
+  }
+
+  /* Popup mode */
+  .cal-booking-button {
+    gap: var(--space-sm);
+    text-decoration: none;
+  }
+
+  .cal-booking-button:visited {
+    color: #000000;
+  }
+
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cal-booking-spinner {
+      animation: none;
+    }
+  }
+</style>
