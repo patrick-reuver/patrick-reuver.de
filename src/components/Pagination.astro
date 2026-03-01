@@ -40,8 +40,12 @@ const prevPage = currentPage > 1 ? currentPage - 1 : null;
 const nextPage = currentPage < totalPages ? currentPage + 1 : null;
 
 const formatUrl = (page: number) => {
-  const separator = baseUrl.includes('?') ? '&' : '?';
-  return page === 1 ? baseUrl : `${baseUrl}${separator}page=${page}`;
+  if (page === 1) {
+    return baseUrl;
+  }
+
+  const normalizedBase = baseUrl.endsWith('/') ? baseUrl.slice(0, -1) : baseUrl;
+  return `${normalizedBase}/page/${page}/`;
 };
 ---
 

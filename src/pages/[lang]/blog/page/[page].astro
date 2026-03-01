@@ -1,0 +1,71 @@
+---
+import PageLayout from '../../../../layouts/PageLayout.astro';
+import NavHeader from '../../../../components/navigation/nav-header.astro';
+import Footer from '../../../../components/Footer.astro';
+import Section from '../../../../components/Section.astro';
+import Card from '../../../../components/Card.astro';
+import Grid from '../../../../components/Grid.astro';
+import Pagination from '../../../../components/Pagination.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const postsPerPage = 9;
+  const posts = await getCollection('blog');
+  const langs = [...new Set(posts.map((post) => post.id.split('/')[0]))];
+  const paths = [];
+
+  for (const lang of langs) {
+    const langPosts = posts
+      .filter((post) => post.id.startsWith(lang + '/'))
+      .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+    const totalPages = Math.ceil(langPosts.length / postsPerPage);
+
+    for (let page = 2; page <= totalPages; page++) {
+      const start = (page - 1) * postsPerPage;
+      const end = start + postsPerPage;
+
+      paths.push({
+        params: { lang, page: String(page) },
+        props: {
+          posts: langPosts.slice(start, end),
+          lang,
+          currentPage: page,
+          totalPages,
+        },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const { posts, lang, currentPage, totalPages } = Astro.props;
+---
+
+<PageLayout title={lang === 'de' ? 'Blog' : 'Blog'} lang={lang}>
+  <NavHeader slot="header" />
+
+  <Section>
+    <Grid gap="md">
+      {posts.map((post) => (
+        <Card
+          href={`/${lang}/blog/${post.id.split('/')[1].replace('.md', '')}`}
+          title={post.data.title}
+          description={post.data.description}
+          date={post.data.date}
+          tags={post.data.tags}
+          lang={lang}
+        />
+      ))}
+    </Grid>
+
+    <Pagination
+      currentPage={currentPage}
+      totalPages={totalPages}
+      baseUrl={`/${lang}/blog`}
+    />
+  </Section>
+
+  <Footer slot="footer" />
+</PageLayout>

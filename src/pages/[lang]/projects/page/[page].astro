@@ -1,0 +1,71 @@
+---
+import PageLayout from '../../../../layouts/PageLayout.astro';
+import NavHeader from '../../../../components/navigation/nav-header.astro';
+import Footer from '../../../../components/Footer.astro';
+import Section from '../../../../components/Section.astro';
+import Card from '../../../../components/Card.astro';
+import Grid from '../../../../components/Grid.astro';
+import Pagination from '../../../../components/Pagination.astro';
+import { getCollection } from 'astro:content';
+
+export async function getStaticPaths() {
+  const projectsPerPage = 9;
+  const projects = await getCollection('projects');
+  const langs = [...new Set(projects.map((project) => project.id.split('/')[0]))];
+  const paths = [];
+
+  for (const lang of langs) {
+    const langProjects = projects
+      .filter((project) => project.id.startsWith(lang + '/'))
+      .sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0));
+
+    const totalPages = Math.ceil(langProjects.length / projectsPerPage);
+
+    for (let page = 2; page <= totalPages; page++) {
+      const start = (page - 1) * projectsPerPage;
+      const end = start + projectsPerPage;
+
+      paths.push({
+        params: { lang, page: String(page) },
+        props: {
+          projects: langProjects.slice(start, end),
+          lang,
+          currentPage: page,
+          totalPages,
+        },
+      });
+    }
+  }
+
+  return paths;
+}
+
+const { projects, lang, currentPage, totalPages } = Astro.props;
+---
+
+<PageLayout title={lang === 'de' ? 'Projekte' : 'Projects'} lang={lang}>
+  <NavHeader slot="header" />
+
+  <Section>
+    <Grid gap="md">
+      {projects.map((project) => (
+        <Card
+          href={`/${lang}/projects/${project.id.split('/')[1].replace('.md', '')}`}
+          title={project.data.title}
+          description={project.data.description}
+          date={typeof project.data.year === 'number' ? new Date(project.data.year, 0, 1) : undefined}
+          tags={project.data.tags}
+          lang={lang}
+        />
+      ))}
+    </Grid>
+
+    <Pagination
+      currentPage={currentPage}
+      totalPages={totalPages}
+      baseUrl={`/${lang}/projects`}
+    />
+  </Section>
+
+  <Footer slot="footer" />
+</PageLayout>

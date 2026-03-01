@@ -5,9 +5,11 @@ import Footer from '../../../components/Footer.astro';
 import Section from '../../../components/Section.astro';
 import Card from '../../../components/Card.astro';
 import Grid from '../../../components/Grid.astro';
+import Pagination from '../../../components/Pagination.astro';
 import { getCollection } from 'astro:content';
 
 export async function getStaticPaths() {
+  const projectsPerPage = 9;
   const projects = await getCollection('projects');
   const langs = [...new Set(projects.map(project => project.id.split('/')[0]))];
   
@@ -15,15 +17,21 @@ export async function getStaticPaths() {
     const langProjects = projects
       .filter(project => project.id.startsWith(lang + '/'))
       .sort((a, b) => (b.data.year ?? 0) - (a.data.year ?? 0));
+    const totalPages = Math.max(1, Math.ceil(langProjects.length / projectsPerPage));
     
     return {
       params: { lang },
-      props: { projects: langProjects, lang }
+      props: {
+        projects: langProjects.slice(0, projectsPerPage),
+        lang,
+        currentPage: 1,
+        totalPages,
+      }
     };
   });
 }
 
-const { projects, lang } = Astro.props;
+const { projects, lang, currentPage = 1, totalPages = 1 } = Astro.props;
 ---
 
 <PageLayout title={lang === 'de' ? 'Projekte' : 'Projects'} lang={lang}>
@@ -42,6 +50,14 @@ const { projects, lang } = Astro.props;
         />
       ))}
     </Grid>
+
+    {totalPages > 1 && (
+      <Pagination
+        currentPage={currentPage}
+        totalPages={totalPages}
+        baseUrl={`/${lang}/projects`}
+      />
+    )}
   </Section>
 
   <Footer slot="footer" />
