@@ -11,7 +11,7 @@ const { Content } = await page.render();
 const profile = await getEntryBySlug('profiles', 'patrick');
 ---
 
-<PageLayout title={page.data.title}>
+<PageLayout title={page.data.title} showTitle={false}>
   <NavHeader slot="header" />
 
   <Section>
