@@ -1,5 +1,6 @@
 ---
 import Tag from './Tag.astro';
+import Button from './Button.astro';
 
 interface ProjectLink {
   label: string;
@@ -60,12 +61,13 @@ const {
     {links.length > 0 && (
       <div class="project-header-links">
         {links.map((link) => (
-          <a 
+          <Button
             href={link.href}
+            variant="secondary"
             class="project-header-link"
+            aria-label={`${link.label} (opens in new tab)`}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${link.label} (opens in new tab)`}
           >
             {link.icon && (
               <iconify-icon icon={`simple-icons:${link.icon}`} width="18" height="18"></iconify-icon>
@@ -76,7 +78,7 @@ const {
               <polyline points="15 3 21 3 21 9"></polyline>
               <line x1="10" y1="14" x2="21" y2="3"></line>
             </svg>
-          </a>
+          </Button>
         ))}
       </div>
     )}
@@ -154,31 +156,16 @@ const {
   }
 
   .project-header-link {
-    display: inline-flex;
-    align-items: center;
     gap: var(--space-sm);
-    padding: var(--space-sm) var(--space-md);
-    font-family: var(--font-body);
     font-size: 0.9375rem;
-    font-weight: 500;
-    color: var(--color-text);
-    text-decoration: none;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    min-height: 40px;
     border-radius: 8px;
-    transition: all var(--transition-fast);
+    padding: var(--space-sm) var(--space-md);
   }
 
   .project-header-link:hover {
-    border-color: var(--color-accent);
-    color: var(--color-accent);
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-  }
-
-  .project-header-link:focus-visible {
-    outline: var(--focus-ring);
-    outline-offset: var(--focus-offset);
   }
 
   .project-header-link svg:last-child {
