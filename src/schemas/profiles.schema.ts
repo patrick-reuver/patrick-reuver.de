@@ -7,7 +7,7 @@ export const profileSchema = z.object({
     emails: z.array(
         z.object({
             address: z.string().email(),
-            label: z.string(),            // "Business", "Private", "Support"
+            label: z.string(),
             primary: z.boolean().default(false),
             public: z.boolean().default(true),
         })
@@ -17,7 +17,7 @@ export const profileSchema = z.object({
         .array(
             z.object({
                 number: z.string(),
-                label: z.string(),          // "Mobile", "Office"
+                label: z.string(),
                 primary: z.boolean().default(false),
                 public: z.boolean().default(true),
             })
@@ -26,12 +26,20 @@ export const profileSchema = z.object({
 
     socials: z.array(
         z.object({
-            platform: z.string(),         // "GitHub"
-            description: z.string().optional(), // "Personal", "Digi-Pal"
+            platform: z.string(),
+            description: z.string().optional(),
             url: z.string().url(),
             username: z.string().optional(),
-            icon: z.string(),
+            icon: z.string().optional(),
             active: z.boolean().default(true),
+            category: z
+                .enum(['social', 'freelance', 'payment', 'website', 'booking'])
+                .default('social'),
+            placement: z
+                .enum(['header', 'footer', 'contact', 'about'])
+                .array()
+                .optional(),
+            order: z.number().optional(),
         })
     ),
 });

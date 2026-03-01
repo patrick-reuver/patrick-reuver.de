@@ -12,7 +12,8 @@ const currentYear = new Date().getFullYear();
   {profile && (
   <ul class="social-links">
     {profile.data.socials
-      .filter((s) => s.active)
+      .filter((s) => s.active && s.placement?.includes('footer'))
+      .sort((a, b) => (a.order ?? 99) - (b.order ?? 99))
       .map((s) => (
         <li>
           <a
