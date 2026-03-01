@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NavHeader from '../components/navigation/nav-header.astro';
+import NavFooter from '../components/navigation/nav-footer.astro';
+import Footer from '../components/Footer.astro';
+import { getEntryBySlug } from 'astro:content';
+
+const page = await getEntryBySlug('pages', 'impressum');
+const { Content } = await page.render();
+---
+
+<BaseLayout title={page.data.title}>
+  <NavHeader slot="header" />
+
+  <article>
+    <h1>{page.data.title}</h1>
+    <Content />
+  </article>
+
+  <Footer slot="footer">
+    <NavFooter />
+  </Footer>
+</BaseLayout>
