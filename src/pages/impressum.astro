@@ -1,23 +1,40 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import PageLayout from '../layouts/PageLayout.astro';
 import NavHeader from '../components/navigation/nav-header.astro';
 import NavFooter from '../components/navigation/nav-footer.astro';
 import Footer from '../components/Footer.astro';
+import Section from '../components/Section.astro';
 import { getEntryBySlug } from 'astro:content';
 
 const page = await getEntryBySlug('pages', 'impressum');
 const { Content } = await page.render();
+const profile = await getEntryBySlug('profiles', 'patrick');
 ---
 
-<BaseLayout title={page.data.title}>
+<PageLayout title={page.data.title}>
   <NavHeader slot="header" />
 
-  <article>
+  <Section>
     <h1>{page.data.title}</h1>
     <Content />
-  </article>
+  </Section>
+
+  <h2>Social Profiles</h2>
+
+  <ul>
+    {profile.data.socials
+      .filter((s) => s.active)
+      .map((s) => (
+        <li>
+          <a href={s.url} target="_blank" rel="noopener noreferrer">
+            {s.platform}
+            {s.description && ` – ${s.description}`}
+          </a>
+        </li>
+      ))}
+  </ul>
 
   <Footer slot="footer">
     <NavFooter />
   </Footer>
-</BaseLayout>
+</PageLayout>

@@ -1,17 +1,25 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
+import PageLayout from '../layouts/PageLayout.astro';
 import NavHeader from '../components/navigation/nav-header.astro';
 import NavFooter from '../components/navigation/nav-footer.astro';
 import Footer from '../components/Footer.astro';
+import Section from '../components/Section.astro';
+import { getEntryBySlug } from 'astro:content';
+
+const page = await getEntryBySlug('pages', 'about');
+const { Content } = await page.render();
+const profile = await getEntryBySlug('profiles', 'patrick');
 ---
 
-<BaseLayout title="About – Patrick Reuver">
+<PageLayout title={page.data.title}>
   <NavHeader slot="header" />
 
-  <h1>About</h1>
-  <p>Coming soon.</p>
+  <Section>
+    <h1>{page.data.title}</h1>
+    <Content />
+  </Section>
 
   <Footer slot="footer">
     <NavFooter />
   </Footer>
-</BaseLayout>
+</PageLayout>
